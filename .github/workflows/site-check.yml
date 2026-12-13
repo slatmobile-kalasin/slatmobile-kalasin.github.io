@@ -1,0 +1,35 @@
+name: Check static site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: https://slatmobile-test.pages.dev
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check production build
+        run: |
+          node scripts/build.mjs
+          node scripts/check.mjs
+      - name: Check preview build
+        run: |
+          node scripts/build.mjs --preview
+          node scripts/check.mjs --preview
